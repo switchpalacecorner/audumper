@@ -1,14 +1,15 @@
 {
  "model": "ca003",
  "command": "dump_nand",
- "title": "Dump the whole 512 MiB NAND, data and spare, in one run",
+ "title": "Dump the NAND. Note this does not contain the user filesystem, do not use this if your goal is dumping apps.",
  "push": [
   "NAND01.MHT",
   "NAND02.DOC"
  ],
  "open_order": [
-  "NAND01   -- plants the payload. Nothing visible happens; that is correct.",
-  "NAND02   -- starts the dump. Close NAND01 before opening it."
+  "NAND01   -- plants the payload. Should just render a blank document.",
+  "NAND02   -- Open immediately after 01. Starts the dump.",
+  "Then do not touch the phone. The screen going dark is fine. Power down when complete."
  ],
  "capture": {
   "start_marker": "CA003 NAND BEGIN",

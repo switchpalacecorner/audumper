@@ -1,14 +1,15 @@
 {
  "model": "sh002",
  "command": "dump_nand",
- "title": "Dump the NAND the apps processor can read, data and spare",
+ "title": "Dump the NAND. Note this does not contain the user filesystem, do not use this if your goal is dumping apps.",
  "push": [
   "NAND01.MHT",
   "NAND02.DOC"
  ],
  "open_order": [
-  "NAND01   -- plants the payload. Nothing visible happens; that is correct.",
-  "NAND02   -- starts the dump. Close NAND01 before opening it."
+  "NAND01   -- plants the payload. Should just render a blank document.",
+  "NAND02   -- Open immediately after 01. Starts the dump.",
+  "Then do not touch the phone. The screen going dark is fine. Power down when complete."
  ],
  "capture": {
   "start_marker": "SH002BEG",
@@ -62,7 +63,7 @@
    "index": 70400,
    "at": 0,
    "bytes": "1a1a1a1a1a1a1a050100000000000000",
-   "label": "block 1100 page 0, byte-identical in the JTAG reference -- addressing is ABSOLUTE"
+   "label": "block 1100 page 0"
   }
  }
 }

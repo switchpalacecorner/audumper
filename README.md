@@ -6,7 +6,7 @@ Opening the two documents in order triggers the dump.
 
 Currently supported:
 
-W47T, W53CA, CA003, SH002, CAY01 (G'zOne Type X)
+W47T, W53CA, CA003, CA004, SH002, CAY01 (G'zOne Type X)
 
 use "--p MODEL --help" to see available commands for a model.
 
@@ -40,12 +40,10 @@ the pushed files appear, and what each of its commands does.
 
 Before starting a dump:
 
-- Most AU data cables do not provide power. Ideally the phone should be run off a
-  power supply while connected, since the dumps can take a while. If you don't have one,
-  make sure the battery is fully charged
+- Most AU data cables do not provide power. Make sure the battery is fully charged, or run the phone off a power supply.
 - USB mode set to *data transfer*, not mass storage. using --help and --p to specify a model will tell you the
   specific location and name of the setting for the model.
-- sitting at standby, with no transfer screen already open. Having a menu open usually blocks transfer
+- sitting at standby, with no UI already open. Having a menu open usually blocks transfer
 
 The tool pushes both files and then begins listening for the dump data to come back.
 The tool will tell you where to find them, since not every model puts them in the same place.

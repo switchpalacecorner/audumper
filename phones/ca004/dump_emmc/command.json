@@ -1,0 +1,49 @@
+{
+ "model": "ca004",
+ "command": "dump_emmc",
+ "title": "Dump the internal eMMC raw (contains the user filesystem)",
+ "push": [
+  "EMMC01.MHT",
+  "EMMC02.DOC"
+ ],
+ "open_order": [
+  "EMMC01   -- plants the payload. Should just render a blank document.",
+  "EMMC02   -- Open immediately after 01. Starts the dump.",
+  "Then do not touch the phone. The screen going dark is fine. Power down when complete."
+ ],
+ "capture": {
+  "start_marker": "CA004 DUMP BEGIN",
+  "stop_marker": "CA004 DUMP  END.",
+  "quiet_stop": 90
+ },
+ "reconstruct": {
+  "kind": "indexed",
+  "units": 15728640,
+  "fail_seq": 5,
+  "wire_bytes_per_unit": 80,
+  "outputs": [
+   {
+    "file": "emmc.bin",
+    "seq": 1,
+    "stride": 64,
+    "take": [
+     0,
+     64
+    ],
+    "coverage": true
+   }
+  ],
+  "skip_record": {
+   "seq": 1,
+   "head": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+   "tail": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+  },
+  "expect": {
+   "seq": 1,
+   "index": 1368,
+   "at": 54,
+   "bytes": "4641543136202020",
+   "label": "sector 171 carries 'FAT16   ', so addressing lands where the MBR says the partition is"
+  }
+ }
+}

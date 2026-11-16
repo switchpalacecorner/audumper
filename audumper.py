@@ -153,6 +153,8 @@ def show_model(model, mod, cmds):
         r = d.get('reconstruct')
         if isinstance(r, dict) and r.get('kind') == 'indexed':
             outs = ', '.join('%s (%s)' % (o['file'],
+                                          'size reported by the phone'
+                                          if r.get('units_from') else
                                           _mib(int(r['units']) * o['stride']))
                              for o in r['outputs'])
             print('  %-12s produces %s' % ('', outs))
@@ -177,10 +179,12 @@ def expected_bytes(desc):
 
     A NAND dump is exactly one framed block per page plus one per spare area, so
     the geometry gives the answer. A filesystem sweep's size depends on what is
-    on the phone, so there is no honest number and it gets none
+    on the phone, so there is no honest number and it gets none. Nor does a
+    dump whose size the payload reports: expected_sizer takes it from there.
     """
     r = desc.get('reconstruct')
-    if isinstance(r, dict) and r.get('kind') == 'indexed':
+    if isinstance(r, dict) and r.get('kind') == 'indexed' \
+            and not r.get('units_from'):
         per = r.get('wire_bytes_per_unit')
         if per:
             return int(r['units']) * int(per)
@@ -192,6 +196,21 @@ def expected_bytes(desc):
             body[o['seq']] = max(body.get(o['seq'], 0), int(end))
         return int(r['units']) * sum(16 + b for b in body.values())
     return 0
+
+
+def expected_sizer(desc, magic):
+    """For a dump whose size the payload reports (`units_from`): a function
+    that finds the report in the head of the stream and turns it into bytes
+    for the progress line, or None for every other command."""
+    r = desc.get('reconstruct')
+    if not (isinstance(r, dict) and r.get('units_from')):
+        return None
+    per = int(r['wire_bytes_per_unit'])
+
+    def sizer(head):
+        units = recon.reported_units(head, magic, r['units_from'])
+        return None if units is None else units * per
+    return sizer
 
 
 def run(desc, outdir, framesize, mod, push=True):
@@ -293,6 +312,7 @@ def run(desc, outdir, framesize, mod, push=True):
             link, capf, cap['start_marker'], cap['stop_marker'],
             quiet_stop=float(cap.get('quiet_stop', 90)),
             expected=expected_bytes(desc),
+            sizer=expected_sizer(desc, mod['block_magic']),
             waiting='  Open the files in order now. Awaiting trigger')
     finally:
         try:

@@ -15,6 +15,9 @@ import sys
 import time
 
 FLUSH_EVERY = 4 << 20
+#   how much of the stream a sizer is shown before it is given up on; the size
+#   report is the first record after the start marker
+SIZER_HEAD = 256 << 10
 
 
 def _mb(n):
@@ -30,7 +33,7 @@ WAIT_HINT = '   (ctrl-C to cancel)'
 
 
 def capture(link, out_path, start_marker, stop_marker, quiet_stop=90.0,
-            expected=0, waiting=None):
+            expected=0, waiting=None, sizer=None):
     """Record to out_path. Returns (bytes_written, why_it_stopped, synced).
 
     out_path and its directory are created only when the first byte is
@@ -42,10 +45,15 @@ def capture(link, out_path, start_marker, stop_marker, quiet_stop=90.0,
     geometry gives the number exactly. A filesystem sweep's size depends on
     what is on the handset, so it has no expected value and shows MB only. A
     percentage against a guess is a worse readout than no percentage.
+
+    sizer is for a payload that reports its own size: it is handed the stream
+    so far, up to SIZER_HEAD bytes, and returns expected once that report has
+    arrived, None until then.
     """
     start = start_marker.encode('latin1') if start_marker else b''
     stop = stop_marker.encode('latin1') if stop_marker else b''
     synced = not start
+    head = bytearray() if sizer else None
     pre = bytearray()
     tail = bytearray()
     dropped = total = flushed = 0
@@ -117,6 +125,14 @@ def capture(link, out_path, start_marker, stop_marker, quiet_stop=90.0,
                 f = open(out_path, 'wb')
             total += len(chunk)
             f.write(chunk)
+            if head is not None:
+                head += chunk
+                got = sizer(bytes(head))
+                if got is not None:
+                    expected = got
+                    head = None
+                elif len(head) >= SIZER_HEAD:
+                    head = None
             if total - flushed >= FLUSH_EVERY:
                 f.flush()
                 flushed = total

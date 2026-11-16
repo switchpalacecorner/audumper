@@ -7,8 +7,9 @@
   "FS02.DOC"
  ],
  "open_order": [
-  "FS01     -- plants the payload. Nothing visible happens; that is correct.",
-  "FS02     -- starts the sweep. Close FS01 before opening it."
+  "FS01     -- plants the payload. Should just render a blank document.",
+  "FS02     -- Open immediately after 01. Starts the dump.",
+  "Then do not touch the phone. The screen going dark is fine. Power down when complete."
  ],
  "capture": {
   "start_marker": "CA003 SWEEP9 BEG",

@@ -6,5 +6,4 @@ audumper_*
 # compiled python
 *.pyc
 
-# a run folder that got zipped for transport
 *.zip

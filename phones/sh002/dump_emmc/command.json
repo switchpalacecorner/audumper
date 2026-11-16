@@ -1,0 +1,52 @@
+{
+ "model": "sh002",
+ "command": "dump_emmc",
+ "title": "Dump the internal eMMC raw (contains the user filesystem)",
+ "push": [
+  "EMMC01.MHT",
+  "EMMC02.DOC"
+ ],
+ "open_order": [
+  "EMMC01   -- plants the payload. Should just render a blank document.",
+  "EMMC02   -- Open immediately after 01. Starts the dump.",
+  "Then do not touch the phone. The screen going dark is fine. Power down when complete."
+ ],
+ "capture": {
+  "start_marker": "SH002BEG",
+  "stop_marker": "SH002END",
+  "quiet_stop": 90
+ },
+ "reconstruct": {
+  "kind": "indexed",
+  "units_from": {
+   "seq": 2,
+   "at": 60
+  },
+  "fail_seq": 5,
+  "wire_bytes_per_unit": 2064,
+  "outputs": [
+   {
+    "file": "emmc.bin",
+    "seq": 1,
+    "stride": 2048,
+    "take": [
+     0,
+     2048
+    ],
+    "coverage": true
+   }
+  ],
+  "skip_record": {
+   "seq": 1,
+   "head": "000000ee",
+   "tail": "000000ee"
+  },
+  "expect": {
+   "seq": 1,
+   "index": 0,
+   "at": 510,
+   "bytes": "55aa",
+   "label": "sector 0 ends in an MBR signature"
+  }
+ }
+}

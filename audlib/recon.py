@@ -17,6 +17,11 @@ still report complete, and audumper would delete the capture. The unit counts
 `added`, `identical` and `differed` continue to describe the FIRST marked
 output, so a manifest marking one output behaves exactly as before.
 
+The unit count is `units`, fixed by the chip, or `units_from`: {seq, at}, the
+little-endian word at `at` in the body of the first good record of `seq`, for
+a payload that measures the device itself. An eMMC's size is the card's, not
+the handset's, so the payload's own report is the only honest number.
+
 Optional: `fail_seq` names the record a payload sends instead of a unit it
 could not read; `skip_record` matches a sentinel left in the buffer instead;
 `expect` asserts known bytes at a known unit. See the installed
@@ -25,6 +30,16 @@ phones/*/*/command.json for worked examples.
 import os
 
 from . import blocks
+
+
+def reported_units(buf, magic, src):
+    """-> the unit count the payload reported per `units_from`, or None when
+    no good record of that seq is in buf. A payload that refused reports 0."""
+    seq, at = int(src['seq']), int(src['at'])
+    for s, _tag, ok, body in blocks.parse(buf, magic):
+        if s == seq and ok and len(body) >= at + 4:
+            return int.from_bytes(body[at:at + 4], 'little')
+    return None
 
 
 def _slice(body, take):
@@ -51,7 +66,24 @@ def _slice(body, take):
 def build(capture_path, outdir, spec, magic, progress=True):
     import mmap
 
-    units = int(spec['units'])
+    src = spec.get('units_from')
+    if src:
+        with open(capture_path, 'rb') as cf:
+            with mmap.mmap(cf.fileno(), 0, access=mmap.ACCESS_READ) as buf:
+                units = reported_units(buf, magic, src)
+        if not units:
+            if progress:
+                print('  !! the payload %s, so no unit has a place'
+                      % ('reported a size of 0 -- it refused' if units == 0
+                         else 'never reported its size (no good seq %d '
+                              'record)' % int(src['seq'])))
+            return {'pages': 0, 'total_pages': 0, 'added': 0,
+                    'identical': 0, 'differed': 0, 'bad_blocks': 0,
+                    'failed_reads': 0, 'gaps': 0, 'complete': False}
+        if progress:
+            print('  the payload reported %d units' % units)
+    else:
+        units = int(spec['units'])
     outs = spec['outputs']
     fail_seq = spec.get('fail_seq')
     skip = spec.get('skip_record') or None
