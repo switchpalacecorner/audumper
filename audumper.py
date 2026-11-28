@@ -48,6 +48,16 @@ def model_spec(model):
     #   encoding is not optional: file_location may be Japanese, and a bare
     #   open() uses the locale, which sudo usually strips down to ASCII
     m = json.load(open(p, encoding='utf-8'))
+
+    #   'host': a model whose commands drive the handset from this end, each
+    #   through a runner of its own (run_host). Nothing is pushed, opened or
+    #   framed, so the usb block is all such a model shares; every other key
+    #   below is the push route's. Every other model goes on below unchanged.
+    if (m.get('delivery') or {}).get('kind') == 'host':
+        if 'usb' not in m:
+            raise SystemExit('!! %s/model.json is missing usb' % model)
+        return {'usb': m['usb'], 'delivery': dict(m['delivery'])}
+
     missing = [k for k in REQUIRED_MODEL_KEYS if k not in m]
     if missing:
         raise SystemExit('!! %s/model.json is missing %s'
@@ -161,10 +171,17 @@ def show_model(model, mod, cmds):
         elif isinstance(r, dict) and r.get('kind') == 'fs':
             print('  %-12s produces phone_fs/, the handset\'s files as a tree'
                   % '')
+        elif d.get('produces'):
+            print('  %-12s produces %s' % ('', d['produces']))
         print('  %-12s %s --p %s %s' % ('', INVOCATION, model, name))
         print()
 
     print('On the phone')
+    if mod['delivery']['kind'] == 'host':
+        print('  %s' % usbtty.spec(mod['usb'])['mode'])
+        print('  Nothing is pushed and nothing is opened on the phone: the tool')
+        print('  drives it over the cable and says when to press Enter.')
+        return
     print('  Navigate in settings to')
     print('    %s' % usbtty.spec(mod['usb'])['mode'])
     print('  then come back to standby with no transfer screen open.')
@@ -213,7 +230,23 @@ def expected_sizer(desc, magic):
     return sizer
 
 
+def run_host(desc, outdir, mod):
+    """A command of a 'host' model: its command.json names a runner module in
+    the command's folder, and the runner's run(desc, outdir, mod) does the
+    whole job -- its own USB, its own operator steps, its own output -- and
+    returns the exit code. Nothing of the push route is used."""
+    import importlib.util
+    path = os.path.join(desc['_dir'], desc['runner'])
+    spec = importlib.util.spec_from_file_location(
+        'runner_%s' % desc['_cmd'], path)
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    return runner.run(desc, outdir, mod)
+
+
 def run(desc, outdir, framesize, mod, push=True):
+    if mod['delivery']['kind'] == 'host':
+        return run_host(desc, outdir, mod)
     files = [os.path.join(desc['_dir'], f) for f in desc['push']]
     names = [push_name(os.path.basename(f), i, desc['_cmd'])
              for i, f in enumerate(files)]

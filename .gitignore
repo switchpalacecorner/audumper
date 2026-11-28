@@ -7,3 +7,6 @@ audumper_*
 *.pyc
 
 *.zip
+
+# W63SH: the rename journal of an interrupted dump_fs (must survive the run folder)
+phones/w63sh/.pending_renames

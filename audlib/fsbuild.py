@@ -46,17 +46,34 @@ class _Namer(object):
         self.taken = {}
 
     def path(self, phone):
+        out = self.host.get(phone)
+        if out is not None:
+            return out
         parent, _, name = phone.rpartition('/')
         hp = self.host.get(parent)
         if hp is None:
             hp = self.path(parent) if parent else self.root
             self.host[parent] = hp
+        #   taken[(host dir, lowered name)] = {phone spelling: host name}. The
+        #   key is lowered, so a second spelling lands in the same dict and
+        #   gets a suffix; keying the old clash count on it instead meant the
+        #   count was always 0, and /a/B.TXT was written over /a/b.txt. The
+        #   suffixed name is reserved too, so a real file of that name later
+        #   is suffixed in turn rather than overwriting it.
         key = (hp, name.lower())
-        if key not in self.taken:
-            clash = sum(1 for (p, _n) in self.taken
-                        if p == hp and self.taken[(p, _n)].lower() == name.lower())
-            self.taken[key] = name if not clash else '%s~case%d' % (name, clash + 1)
-        out = os.path.join(hp, self.taken[key])
+        names = self.taken.setdefault(key, {})
+        if name not in names:
+            if not names:
+                names[name] = name
+            else:
+                n = len(names) + 1
+                while (hp, ('%s~case%d' % (name, n)).lower()) in self.taken:
+                    n += 1
+                alt = '%s~case%d' % (name, n)
+                names[name] = alt
+                #   None: no phone spelling can claim the reservation itself
+                self.taken[(hp, alt.lower())] = {None: alt}
+        out = os.path.join(hp, names[name])
         self.host[phone] = out
         return out
 

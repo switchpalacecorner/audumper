@@ -1,0 +1,7 @@
+{
+ "model": "w63sh",
+ "command": "enable_diag",
+ "title": "Set the persistent maintenance flag that opens the SH Diag shell and DIAG",
+ "runner": "runner.py",
+ "produces": "enable_diag.log"
+}

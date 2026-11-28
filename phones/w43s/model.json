@@ -1,0 +1,20 @@
+{
+ "model": "w43s",
+ "title": "Sony Ericsson W43S (au, KDDI) -- 0FCE:D052, no Picsel, Qualcomm DIAG reached through the au cable layer's maker line",
+ "usb": {
+  "name": "W43S",
+  "vid": "0x0FCE",
+  "pid": [
+   "0xD052",
+   "0xD020"
+  ],
+  "intf": 2,
+  "ep_out": "0x04",
+  "ep_in": "0x84",
+  "mode": "User Support (ユーザー補助) -> Data Comm (データ通信) -> USB Mode (USBモード選択) -> Data Transfer (データ通信/転送モード)",
+  "transport": "bulk"
+ },
+ "delivery": {
+  "kind": "host"
+ }
+}

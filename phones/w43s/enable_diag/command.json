@@ -1,0 +1,7 @@
+{
+ "model": "w43s",
+ "command": "enable_diag",
+ "title": "Optional: just writes the persistent NV maintenance flag to open DIAG. dump_fs will also set this if it isn't already set",
+ "runner": "runner.py",
+ "produces": "enable_diag.log"
+}

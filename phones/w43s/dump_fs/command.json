@@ -1,0 +1,7 @@
+{
+ "model": "w43s",
+ "command": "dump_fs",
+ "title": "Set the persistence maintenance flag, then dump the full filesystem over DIAG",
+ "runner": "runner.py",
+ "produces": "phone_fs/, and dump_fs.log"
+}

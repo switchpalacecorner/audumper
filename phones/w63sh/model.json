@@ -1,0 +1,19 @@
+{
+ "model": "w63sh",
+ "title": "Sharp W63SH URBANO (au, KDDI) -- 04DD:921F, no Picsel, uses Qualcomm DIAG through the SH Diag shell",
+ "usb": {
+  "name": "W63SH",
+  "vid": "0x04DD",
+  "pid": [
+   "0x921F"
+  ],
+  "intf": 2,
+  "ep_out": "0x04",
+  "ep_in": "0x84",
+  "mode": "User Support (ユーザー補助) -> Data Comm (データ通信) -> USB Setup (USB拙続設定) -> Data Transfer (データ転送)",
+  "transport": "bulk"
+ },
+ "delivery": {
+  "kind": "host"
+ }
+}
