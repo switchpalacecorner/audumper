@@ -64,7 +64,7 @@ At the end, the phone should be powered down.
 Always power cycle the phone before running another payload. The documents will be left behind
 and can be deleted through the phone UI.
 
-## For non-Picsel Models (currently just W63SH)
+## For non-Picsel Models (W63SH, W43S)
 The tool will set a persistent maintenance flag to enable access to factory commands, and then dump the filesystem over usb.
 
 ## Re-running without pushing
